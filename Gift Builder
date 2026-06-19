@@ -1,0 +1,166 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(GiftBuilderApp());
+
+class GiftBuilderApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Gift Builder',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: GiftBuilderScreen(),
+    );
+  }
+}
+
+class GiftBuilderScreen extends StatefulWidget {
+  @override
+  _GiftBuilderScreenState createState() => _GiftBuilderScreenState();
+}
+
+class _GiftBuilderScreenState extends State<GiftBuilderScreen> {
+  String selectedGiftType = 'Toy';
+  String message = '';
+  String selectedWrapping = 'Red';
+
+  final giftTypes = ['Toy', 'Book', 'Chocolate', 'Clothes'];
+  final wrappingStyles = ['Red', 'Blue', 'Green', 'Gold'];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Gift Builder'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            Text('Select Gift Type:', style: TextStyle(fontSize: 18)),
+            DropdownButton<String>(
+              value: selectedGiftType,
+              items: giftTypes
+                  .map((type) => DropdownMenuItem(
+                        value: type,
+                        child: Text(type),
+                      ))
+                  .toList(),
+              onChanged: (value) {
+                setState(() {
+                  selectedGiftType = value!;
+                });
+              },
+            ),
+
+            SizedBox(height: 20),
+
+            // Message Input
+            TextField(
+              decoration: InputDecoration(
+                labelText: 'Enter your message',
+                border: OutlineInputBorder(),
+              ),
+              onChanged: (text) {
+                setState(() {
+                  message = text;
+                });
+              },
+            ),
+
+            SizedBox(height: 20),
+
+            Text('Choose Wrapping Style:', style: TextStyle(fontSize: 18)),
+            Wrap(
+              spacing: 10,
+              children: wrappingStyles.map((style) {
+                return ChoiceChip(
+                  label: Text(style),
+                  selected: selectedWrapping == style,
+                  onSelected: (selected) {
+                    setState(() {
+                      selectedWrapping = style;
+                    });
+                  },
+                );
+              }).toList(),
+            ),
+
+            SizedBox(height: 30),
+
+            ElevatedButton(
+              onPressed: () {
+                showDialog(
+                  context: context,
+                  builder: (_) => GiftPreviewDialog(
+                    giftType: selectedGiftType,
+                    message: message,
+                    wrappingStyle: selectedWrapping,
+                  ),
+                );
+              },
+              child: Text('Preview Gift'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class GiftPreviewDialog extends StatelessWidget {
+  final String giftType;
+  final String message;
+  final String wrappingStyle;
+
+  GiftPreviewDialog({
+    required this.giftType,
+    required this.message,
+    required this.wrappingStyle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text('Your Gift'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.card_giftcard,
+            size: 80,
+            color: _getWrappingColor(wrappingStyle),
+          ),
+          SizedBox(height: 10),
+          Text('Gift Type: $giftType'),
+          SizedBox(height: 5),
+          Text('Message: "$message"'),
+          SizedBox(height: 5),
+          Text('Wrapping: $wrappingStyle'),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text('Close'),
+        ),
+      ],
+    );
+  }
+
+  Color _getWrappingColor(String style) {
+    switch (style) {
+      case 'Red':
+        return Colors.red;
+      case 'Blue':
+        return Colors.blue;
+      case 'Green':
+        return Colors.green;
+      case 'Gold':
+        return Colors.amber;
+      default:
+        return Colors.grey;
+    }
+  }
+}
